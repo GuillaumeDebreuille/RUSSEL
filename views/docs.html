@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Documentation API</title>
+</head>
+<body>
+
+    <h1>Documentation de l’API – Port de plaisance</h1>
+        <a href="/dashboard">Retour dashboard</a>
+        <hr>
+
+
+
+    <h2>Authentification</h2>
+        <p>
+            L’API utilise une authentification par token JWT.
+            Le token doit être envoyé dans le header <code>Authorization</code>.
+        </p>
+
+        <pre>
+            Authorization: TOKEN_JWT
+        </pre>
+        <hr>
+
+
+
+    <h2>Catways</h2>
+
+        <h3>Créer un catway</h3>
+            <p><strong>POST</strong> /catways (protégé)</p>
+            <pre>
+                {
+                "catwayNumber": 12,
+                "type": "long",
+                "catwayState": "Bon état"
+                }
+            </pre>
+
+        <h3>Lister les catways</h3>
+            <p><strong>GET</strong> /catways</p>
+
+        <h3>Détails d’un catway</h3>
+            <p><strong>GET</strong> /catways/:id</p>
+
+        <h3>Modifier l’état d’un catway</h3>
+            <p><strong>PATCH</strong> /catways/:id (protégé)</p>
+            <pre>
+                {
+                "catwayState": "En réparation"
+                }
+            </pre>
+
+        <h3>Supprimer un catway</h3>
+            <p><strong>DELETE</strong> /catways/:id (protégé)</p>
+
+        <hr>
+
+
+
+    <h2>Réservations</h2>
+
+        <h3>Créer une réservation</h3>
+            <p><strong>POST</strong> /catways/:id/reservations (protégé)</p>
+            <pre>
+                {
+                "clientName": "Jean Dupont",
+                "boatName": "Le Dauphin",
+                "checkIn": "2025-06-10",
+                "checkOut": "2025-06-15"
+                }
+            </pre>
+
+        <h3>Lister les réservations d’un catway</h3>
+            <p><strong>GET</strong> /catways/:id/reservations</p>
+
+        <h3>Lister toutes les réservations</h3>
+            <p><strong>GET</strong> /reservations/all (protégé)</p>
+
+        <h3>Détails d’une réservation</h3>
+            <p><strong>GET</strong> /catways/:id/reservations/:idReservation</p>
+
+        <h3>Supprimer une réservation</h3>
+            <p><strong>DELETE</strong> /catways/:id/reservations/:idReservation (protégé)</p>
+
+        <hr>
+
+
+
+    <h2>Utilisateurs</h2>
+
+        <h3>Créer un utilisateur</h3>
+            <p><strong>POST</strong> /users</p>
+
+        <h3>Connexion</h3>
+            <p><strong>POST</strong> /users/login</p>
+
+</body>
+</html>

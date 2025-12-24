@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Réservations</title>
+</head>
+<body>
+
+
+
+
+    <h1>Liste des réservations</h1>
+
+    <a href="/dashboard">Retour dashboard</a>
+    <br><br>
+
+    <button id="refresh">Rafraîchir</button>
+    <ul id="list"></ul>
+    <p id="msg"></p>
+
+
+
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/';
+        // Si user connecté => token => ok, sinon => '/'
+
+        async function loadAllReservations() {
+            const response = await fetch('/reservations/all', {
+                headers: { 'Authorization': token }
+            }); // Appel API
+
+            const data = await response.json();
+            // Transform JSON en JS
+
+            if (!response.ok) {
+                document.getElementById('msg').innerText = data.message || 'Erreur';
+                document.getElementById('list').innerHTML = '';
+                return; // Vérif si token
+            }
+
+            document.getElementById('msg').innerText = '';
+            const ul = document.getElementById('list');
+            ul.innerHTML = ''; // Nettoyage avant affichage
+
+            data.forEach(r => {
+                const li = document.createElement('li');
+                li.innerText =
+                    `${r.clientName} - ${r.boatName} | Catway #${r.catwayNumber} | ` +
+                    `${new Date(r.checkIn).toLocaleDateString()} → ${new Date(r.checkOut).toLocaleDateString()} (id: ${r._id})`;
+                ul.appendChild(li);
+            });
+        }
+
+        document.getElementById('refresh').onclick = loadAllReservations;
+
+        loadAllReservations();
+    </script>
+
+
+
+
+</body>
+</html>
+

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Dashboard</title>
+</head>
+<body>
+
+
+
+
+
+    <h1>Dashboard</h1>
+
+    <a href="/catways-page">Voir les catways</a> |
+    <a href="/reservations-page">Voir les réservations</a> |
+    <a href="/docs">Documentation</a>
+
+    <br><br>
+
+    <button id="logout">Se déconnecter</button>
+    <p id="globalMsg"></p>
+
+    <hr>
+
+
+
+
+
+    <!-- 1) CRÉER UN CATWAY / (POST /catways) -->
+    <h2>1 - Créer un catway</h2>
+    <form id="createCatwayForm">
+        <input type="number" name="catwayNumber" placeholder="catwayNumber" required />
+        <input type="text" name="type" placeholder="type: long ou short" required />
+        <input type="text" name="catwayState" placeholder="catwayState" required />
+        <button type="submit">Créer</button>
+    </form>
+    <p id="msgCreateCatway"></p>
+
+    <hr>
+
+    <!-- 2) MODIFIER ÉTAT CATWAY / (PATCH /catways/:id) -->
+    <h2>2 - Modifier l’état d’un catway</h2>
+    <form id="patchCatwayForm">
+        <input type="text" name="catwayId" placeholder="Catway ID (_id)" required />
+        <input type="text" name="catwayState" placeholder="Nouveau catwayState" required />
+        <button type="submit">Modifier</button>
+    </form>
+    <p id="msgPatchCatway"></p>
+
+    <hr>
+
+    <!-- 3) SUPPRIMER CATWAY / (DELETE /catways/:id) -->
+    <h2>3 - Supprimer un catway</h2>
+    <form id="deleteCatwayForm">
+        <input type="text" name="catwayId" placeholder="Catway ID (_id)" required />
+        <button type="submit">Supprimer</button>
+    </form>
+    <p id="msgDeleteCatway"></p>
+
+    <hr>
+
+    <!-- 4) CRÉER RÉSERVATION / (POST /catways/:id/reservations) -->
+    <h2>4 - Prendre une réservation</h2>
+    <form id="createReservationForm">
+        <input type="text" name="catwayId" placeholder="Catway ID (_id)" required />
+        <input type="text" name="clientName" placeholder="clientName" required />
+        <input type="text" name="boatName" placeholder="boatName" required />
+        <input type="date" name="checkIn" required />
+        <input type="date" name="checkOut" required />
+        <button type="submit">Créer réservation</button>
+    </form>
+    <p id="msgCreateReservation"></p>
+
+    <hr>
+
+    <!-- 5) SUPPRIMER RÉSERVATION / (DELETE /catways/:id/reservations/:idReservation) -->
+    <h2>5 - Supprimer une réservation</h2>
+    <form id="deleteReservationForm">
+        <input type="text" name="catwayId" placeholder="Catway ID (_id)" required />
+        <input type="text" name="reservationId" placeholder="Reservation ID (_id)" required />
+        <button type="submit">Supprimer réservation</button>
+    </form>
+    <p id="msgDeleteReservation"></p>
+
+
+
+
+
+    <hr>
+    <h2>Users</h2>
+    <!-- 6) CRÉER UTILISATEUR / (POST /users)  -->
+    <h3>Créer un utilisateur </h3>
+    <form id="createUserForm">
+    <input type="email" name="email" placeholder="email" required />
+    <input type="password" name="password" placeholder="password" required />
+    <button type="submit">Créer user</button>
+    </form>
+    <p id="msgCreateUser"></p>
+
+    <!-- 7) MODIFIER UTILISATEUR / (PATCH /users/:id)  -->
+    <h3>Modifier un utilisateur</h3>
+    <form id="patchUserForm">
+    <input type="text" name="userId" placeholder="User ID (_id)" required />
+    <input type="email" name="email" placeholder="nouvel email (optionnel)" />
+    <input type="password" name="password" placeholder="nouveau password (optionnel)" />
+    <button type="submit">Modifier user</button>
+    </form>
+    <p id="msgPatchUser"></p>
+
+    <!-- 8) SUPPRIMER UTILISATEUR / (DELETE /users/:id)  -->
+    <h3>Supprimer un utilisateur</h3>
+    <form id="deleteUserForm">
+    <input type="text" name="userId" placeholder="User ID (_id)" required />
+    <button type="submit">Supprimer user</button>
+    </form>
+    <p id="msgDeleteUser"></p>
+
+
+
+
+
+    <hr>
+    <h2>Détails</h2>
+
+    <!-- 9) DETAILS CATWAY / (GET /catways/:id) -->
+    <h3>Détails d’un catway</h3>
+    <form id="detailCatwayForm">
+    <input type="text" name="catwayId" placeholder="Catway ID (_id)" required />
+    <button type="submit">Afficher</button>
+    </form>
+    <pre id="catwayDetails"></pre>
+
+    <!-- 10) DETAILS RESERVATION / (GET /catways/:id/reservations/:idReservation)  -->
+    <h3>Détails d’une réservation </h3>
+    <form id="detailReservationForm">
+    <input type="text" name="catwayId" placeholder="Catway ID (_id)" required />
+    <input type="text" name="reservationId" placeholder="Reservation ID (_id)" required />
+    <button type="submit">Afficher</button>
+    </form>
+    <pre id="reservationDetails"></pre>
+
+
+
+
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/';
+        // Vérifiaction si token ok sinon go home
+
+        function setMsg(id, txt) {
+            document.getElementById(id).innerText = txt || '';
+        } // Affichage simplifié
+
+        async function api(url, method, bodyObj) { // appel API
+            const options = {
+                method, // Création méthode HTTP
+                headers: { 'Authorization': token }
+            };
+
+            if (bodyObj) {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(bodyObj);
+            }
+
+            const response = await fetch(url, options);
+            // Appel du réseau
+
+            let data = null;
+            try { data = await response.json(); } catch(e) {}
+            // Evité les crash si DELETE pas de body
+
+            return { response, data };
+
+        }
+
+        document.getElementById('logout').onclick = function () {
+            localStorage.removeItem('token');
+            window.location.href = '/';
+        }; // Déco + delete token
+
+
+
+
+
+// ------------------------------------------------------------
+
+
+        // 1) Create catway
+        document.getElementById('createCatwayForm').addEventListener('submit', async function (e) { // On écoute
+            e.preventDefault(); // Empeche le refresh auto
+            setMsg('msgCreateCatway', ''); // Vide l’ancien message
+
+            const payload = {
+                catwayNumber: Number(e.target.catwayNumber.value),
+                type: e.target.type.value.trim(),
+                catwayState: e.target.catwayState.value.trim()
+            }; // Construit les données à envoyer à l'API
+
+            const { response, data } = await api('/catways', 'POST', payload); // Appel API post 
+            setMsg('msgCreateCatway', response.ok ? 'Catway créé ✅' : (data?.message || 'Erreur'));
+        });
+
+
+        // 2) Patch catwayState
+        document.getElementById('patchCatwayForm').addEventListener('submit', async function (e) { // On écoute
+            e.preventDefault(); // Empeche le refresh auto
+            setMsg('msgPatchCatway', ''); // Vide l’ancien message
+
+            const catwayId = e.target.catwayId.value.trim(); // Récup ID cat
+            const payload = { catwayState: e.target.catwayState.value.trim() };
+
+            const { response, data } = await api(`/catways/${catwayId}`, 'PATCH', payload); // Appel patch cat id
+            setMsg('msgPatchCatway', response.ok ? 'Catway modifié ✅' : (data?.message || 'Erreur'));
+        });
+
+        // 3) Delete catway
+        document.getElementById('deleteCatwayForm').addEventListener('submit', async function (e) { // On écoute
+            e.preventDefault(); // Empeche le refresh auto
+            setMsg('msgDeleteCatway', ''); // Vide l’ancien message
+
+            const catwayId = e.target.catwayId.value.trim(); // Appel DELETE cat id
+
+            const { response, data } = await api(`/catways/${catwayId}`, 'DELETE');
+            setMsg('msgDeleteCatway', response.ok ? 'Catway supprimé ✅' : (data?.message || 'Erreur'));
+        });
+
+        // 4) Create reservation
+        document.getElementById('createReservationForm').addEventListener('submit', async function (e) { // On écoute
+            e.preventDefault(); // Empeche le refresh auto
+            setMsg('msgCreateReservation', ''); // Vide l’ancien message
+
+            const catwayId = e.target.catwayId.value.trim(); // Besoin d'un cat pour reservation
+            const payload = {
+                clientName: e.target.clientName.value.trim(),
+                boatName: e.target.boatName.value.trim(),
+                checkIn: e.target.checkIn.value,
+                checkOut: e.target.checkOut.value
+            };
+
+            const { response, data } = await api(`/catways/${catwayId}/reservations`, 'POST', payload); // Appel POST cat id reservation
+            setMsg('msgCreateReservation', response.ok ? 'Réservation créée ✅' : (data?.message || 'Erreur'));
+        });
+
+        // 5) Delete reservation
+        document.getElementById('deleteReservationForm').addEventListener('submit', async function (e) { // On écoute
+            e.preventDefault(); // Empeche le refresh auto
+            setMsg('msgDeleteReservation', ''); // Vide l’ancien message
+
+            const catwayId = e.target.catwayId.value.trim();
+            const reservationId = e.target.reservationId.value.trim();
+
+            const { response, data } = await api(`/catways/${catwayId}/reservations/${reservationId}`, 'DELETE'); // Appel DELETE cat id resa + id cat
+            setMsg('msgDeleteReservation', response.ok ? 'Réservation supprimée ✅' : (data?.message || 'Erreur'));
+        });
+
+
+
+
+        // 6) Create user
+        document.getElementById('createUserForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            setMsg('msgCreateUser', '');
+
+            const payload = {
+                email: e.target.email.value.trim(),
+                password: e.target.password.value
+            };
+
+            const { response, data } = await api('/users', 'POST', payload);
+            setMsg('msgCreateUser', response.ok ? 'Utilisateur créé ✅' : (data?.message || 'Erreur'));
+        });
+
+        // 7) Patch user
+        document.getElementById('patchUserForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            setMsg('msgPatchUser', '');
+
+        const userId = e.target.userId.value.trim();
+        const payload = {};
+        if (e.target.email.value.trim()) payload.email = e.target.email.value.trim();
+        if (e.target.password.value) payload.password = e.target.password.value;
+
+        const { response, data } = await api(`/users/${userId}`, 'PATCH', payload);
+            setMsg('msgPatchUser', response.ok ? 'Utilisateur modifié ✅' : (data?.message || 'Erreur'));
+        });
+
+        // 8) Delete user
+        document.getElementById('deleteUserForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            setMsg('msgDeleteUser', '');
+
+        const userId = e.target.userId.value.trim();
+        const { response, data } = await api(`/users/${userId}`, 'DELETE');
+            setMsg('msgDeleteUser', response.ok ? 'Utilisateur supprimé ✅' : (data?.message || 'Erreur'));
+        });
+
+        // 9) Catway details
+        document.getElementById('detailCatwayForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            document.getElementById('catwayDetails').innerText = '';
+
+        const catwayId = e.target.catwayId.value.trim();
+        const { response, data } = await api(`/catways/${catwayId}`, 'GET');
+            document.getElementById('catwayDetails').innerText = response.ok ? JSON.stringify(data, null, 2) : (data?.message || 'Erreur');
+        });
+
+        // 10) Reservation details
+        document.getElementById('detailReservationForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            document.getElementById('reservationDetails').innerText = '';
+
+        const catwayId = e.target.catwayId.value.trim();
+        const reservationId = e.target.reservationId.value.trim();
+        const { response, data } = await api(`/catways/${catwayId}/reservations/${reservationId}`, 'GET');
+        document.getElementById('reservationDetails').innerText = response.ok ? JSON.stringify(data, null, 2) : (data?.message || 'Erreur');
+        });
+
+    </script>
+</body>
+</html>

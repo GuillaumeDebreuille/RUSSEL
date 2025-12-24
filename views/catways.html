@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Catways</title>
+</head>
+<body>
+
+
+
+
+    <h1>Liste des catways</h1>
+    <a href="/dashboard">Retour dashboard</a>
+
+    <ul id="list"></ul>
+    <p id="msg"></p>
+
+
+
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/';
+        // Récupération du token // Si pas de token => home
+
+        async function loadCatways() {   // Structurer le code
+            const response = await fetch('/catways', {
+                headers: { 'Authorization': token }
+            }); // Appel à l'API
+
+            const data = await response.json();
+            // Transforme JSON en JS
+
+            if (!response.ok) {
+                document.getElementById('msg').innerText = data.message || 'Erreur';
+                return;
+            } // Gestion des erreurs
+
+            const ul = document.getElementById('list');
+            ul.innerHTML = ''; // Vider la liste avant de la remplir
+            data.forEach(c => { // Création de la liste
+                const li = document.createElement('li');
+                li.innerText = `${c.catwayNumber} - ${c.type} - ${c.catwayState} (id: ${c._id})`;
+                ul.appendChild(li);
+            });
+        }
+
+        loadCatways();
+    </script>
+
+
+
+
+</body>
+</html>

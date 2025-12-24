@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion</title>
+</head>
+<body>
+
+
+
+
+    <h1>Connexion</h1>
+
+    <form id="loginForm">
+        <input type="email" name="email" placeholder="Email" required>
+            <br><br>
+        <input type="password" name="password" placeholder="Mot de passe" required>
+            <br><br>
+        <button type="submit">Se connecter</button>
+    </form>
+
+    <p id="error" style="color:red;"></p>
+
+
+
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault(); // Attrape le clic // Empeche comportement html
+
+            const email = e.target.email.value;
+            const password = e.target.password.value;
+            // Récupère les infos tapées
+
+            const response = await fetch('/users/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email, password })
+            }); // mdp+id ok ? // si oui > token // si non > erreur
+
+            const data = await response.json();
+            // Réponse du serveur
+
+            if (!response.ok) {
+                document.getElementById('error').innerText = data.message;
+            return; // Si 401 ou erreur affiche le mess d'erreur
+            }
+
+            localStorage.setItem('token', data.token); // Sauvegarde le token
+            window.location.href = '/dashboard';// Termine en changeant de page
+        });
+    </script>
+
+
+
+
+</body>
+</html>
